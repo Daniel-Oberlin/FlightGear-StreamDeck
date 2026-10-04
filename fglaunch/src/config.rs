@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::installs::Kind;
+
 /// The repository this binary was built from; holds the add-on and joystick bindings.
 const BUILD_REPO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
@@ -66,8 +68,14 @@ impl Config {
         self.fg_base.join("installs")
     }
 
-    pub fn terrasync_dir(&self) -> PathBuf {
-        self.fg_base.join("shared").join("TerraSync")
+    /// Scenery shared by installs of the same kind. Stable releases use World Scenery 2;
+    /// next uses World Scenery 3, which must not be mixed into the same folder.
+    pub fn terrasync_dir(&self, kind: Kind) -> PathBuf {
+        let name = match kind {
+            Kind::Stable => "TerraSync",
+            Kind::Nightly => "TerraSync_WS3",
+        };
+        self.fg_base.join("shared").join(name)
     }
 
     pub fn addon_dir(&self) -> PathBuf {

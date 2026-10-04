@@ -22,6 +22,27 @@ use crate::updates::{Offer, OfferKind};
 
 const FGDATA_REPO: &str = "https://gitlab.com/flightgear/fgdata.git";
 const C172P_REPO: &str = "https://github.com/c172p-team/c172p.git";
+const C172P_BRANCH: &str = "2024.2.0";
+/// Starting options for a new nightly install, written to its `args` file for the
+/// user to edit. They work around the state of next in late 2026.
+const NIGHTLY_ARGS: &str = "\
+# Extra fgfs options for this install, one per line. Read by fglaunch at launch.
+# Lines starting with # are ignored. Edit or delete as you like.
+
+# next only has the HDR renderer, where night scenes are close to black, and
+# --timeofday (the launcher's time setting) is ignored on current nightlies
+# (flightgear issue #3543). Start at midday regardless of the real time.
+--start-date-lat=2026:06:21:12:00:00
+
+# The C172P's cockpit lighting is unfinished on next; a little more exposure
+# makes the panel readable.
+--prop:/sim/rendering/hdr/exposure-compensation=1.0
+
+# Threaded rendering modes have open crash bugs on next.
+--prop:/sim/rendering/multithreading-mode=SingleThreaded
+";
+/// Marks a file fglaunch created inside the C172P clone, so it can be removed again.
+const PLACEHOLDER_MARK: &str = "Placeholder added by fglaunch";
 
 /// Progress reports from a background task to the menu.
 pub enum Progress {
@@ -224,10 +245,30 @@ fn install_nightly(job: &Job, offer: &Offer, dir: &Path, built_at: &str) -> Resu
             .arg(&commit),
     )?;
 
-    // The C172P isn't in next's fgdata or aircraft catalog; share one clone.
+    // The C172P isn't in next's fgdata or aircraft catalog; share one clone of the
+    // branch FlightGear's release packaging uses for next. master is the 2024.1
+    // aircraft and doesn't render under next's HDR-only pipeline.
     let aircraft = job.shared().join("aircraft");
     let c172p = aircraft.join("c172p");
-    if c172p.join(".git").exists() {
+    let on_branch = c172p.join(".git").exists()
+        && output(Command::new("git").arg("-C").arg(&c172p).args([
+            "rev-parse",
+            "--abbrev-ref",
+            "HEAD",
+        ]))
+        .is_ok_and(|branch| branch == C172P_BRANCH);
+    if !on_branch {
+        // Missing, or a clone of another branch from an older fglaunch.
+        let _ = fs::remove_dir_all(&c172p);
+    }
+    // The branch's tutorial list includes a file it doesn't ship (c172p issue #1604),
+    // which stops the aircraft loading. A placeholder is added below; take it away
+    // before updating so it can't block a pull that brings the real file.
+    let missing_tutorial = c172p.join("Tutorials").join("winterFlying.xml");
+    if fs::read_to_string(&missing_tutorial).is_ok_and(|text| text.contains(PLACEHOLDER_MARK)) {
+        let _ = fs::remove_file(&missing_tutorial);
+    }
+    if on_branch {
         job.step("updating the C172P");
         run(
             job,
@@ -242,10 +283,26 @@ fn install_nightly(job: &Job, offer: &Offer, dir: &Path, built_at: &str) -> Resu
         run(
             job,
             Command::new("git")
-                .args(["clone", "--quiet", "--depth", "1", C172P_REPO])
+                .args([
+                    "clone",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "--branch",
+                    C172P_BRANCH,
+                    C172P_REPO,
+                ])
                 .arg(&c172p),
         )?;
     }
+    if !missing_tutorial.exists() {
+        let placeholder = format!(
+            "<?xml version=\"1.0\"?>\n<!-- {PLACEHOLDER_MARK}: c172-tutorials.xml includes this file \
+             but the {C172P_BRANCH} branch does not ship it (c172p issue #1604). -->\n<PropertyList/>\n"
+        );
+        fs::write(&missing_tutorial, placeholder).map_err(|err| err.to_string())?;
+    }
+    fs::write(dir.join("args"), NIGHTLY_ARGS).map_err(|err| err.to_string())?;
     symlink(Path::new("../../shared/aircraft"), dir.join("aircraft"))
         .map_err(|err| err.to_string())?;
 

@@ -29,8 +29,8 @@ pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Chi
     let home = install.home();
     fs::create_dir_all(home.join("Input")).map_err(|err| format!("{}: {err}", home.display()))?;
     link_joysticks(cfg, &home)?;
-    fs::create_dir_all(cfg.terrasync_dir())
-        .map_err(|err| format!("{}: {err}", cfg.terrasync_dir().display()))?;
+    let terrasync = cfg.terrasync_dir(install.kind);
+    fs::create_dir_all(&terrasync).map_err(|err| format!("{}: {err}", terrasync.display()))?;
 
     let console_log = home.join("launch.log");
     let out =
@@ -40,7 +40,7 @@ pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Chi
     let mut cmd = Command::new(install.fgfs());
     cmd.arg("--launcher")
         .arg(format!("--fg-root={}", install.fgdata().display()))
-        .arg(format!("--terrasync-dir={}", cfg.terrasync_dir().display()))
+        .arg(format!("--terrasync-dir={}", terrasync.display()))
         .arg(format!("--httpd={}", cfg.httpd_port))
         .arg(format!("--addon={}", cfg.addon_dir().display()));
     if install.aircraft().is_dir() {
@@ -54,6 +54,7 @@ pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Chi
     } else {
         cmd.args(["--disable-vr", "--prop:/sim/current-view/y-offset-m=0.0"]);
     }
+    cmd.args(extra_args(install));
     cmd.env("FG_HOME", &home)
         .current_dir(&install.dir)
         .stdin(Stdio::null())
@@ -63,6 +64,19 @@ pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Chi
         .process_group(0);
     cmd.spawn()
         .map_err(|err| format!("could not start {}: {err}", install.fgfs().display()))
+}
+
+/// Extra fgfs options for one install, from an optional `args` file in its folder:
+/// one option per line, blank lines and lines starting with # ignored. Useful for
+/// nightlies, e.g. exposure or debug properties.
+fn extra_args(install: &Install) -> Vec<String> {
+    fs::read_to_string(install.dir.join("args"))
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(str::to_string)
+        .collect()
 }
 
 /// Share the repo's joystick bindings with every install. A real directory is left alone.

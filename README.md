@@ -165,9 +165,10 @@ For each launch, `fglaunch`:
 
 - starts Open Deck hidden in the tray (`--hide`) if it isn't already running, opening on the FlightGear page (`FlightGear/Main` by default), and stops it again when FlightGear exits. An Open Deck that was already running is left alone, on whatever page it shows. The page is set only at startup, so switching virtual desktops or apps never moves the Stream Deck off the page you're on;
 - sets `FG_HOME` and `--fg-root` for the chosen install, so versions never share settings or data;
-- points `--terrasync-dir` at the shared scenery, which works with every version (it's selected by scenery service, not FlightGear version);
+- points `--terrasync-dir` at shared scenery: `shared/TerraSync` for stable releases (World Scenery 2) and `shared/TerraSync_WS3` for nightlies, because `next` uses World Scenery 3;
 - adds `--httpd=8080` and `--addon` for this repository's add-on. Setting these here, rather than in the launcher's *Additional Settings* box, keeps them in effect for every version, because the launcher saves its settings separately for each FlightGear version;
 - adds `--fg-aircraft` for the install's `aircraft/` folder, if there is one;
+- adds any options listed in the install's `args` file (one per line, `#` for comments);
 - in VR mode, adds `--enable-vr` and sets `XR_RUNTIME_JSON`;
 - sends FlightGear's console output to `home/launch.log` so it can't draw over the menu, and warns if `home/fgfs.log` grows past 1 GB, which usually means FlightGear is stuck in a crash loop.
 
@@ -181,12 +182,24 @@ While the menu is open, `fglaunch` checks in the background for versions you don
 Installing builds the version in its final `installs/` folder and creates the `fgfs` link last, so a failed or cancelled install never appears in the menu; its folder is removed instead.
 
 - **Stable:** downloads the AppImage and the data package (checking each against the size the server reports), extracts the data, checks its version file, and deletes the package.
-- **Nightly:** downloads the AppImage. FGData comes from one shared, shallow clone of FGData's `next` branch (`shared/fgdata.git`); each nightly gets a git worktree of it at the last commit before its build started, because the nightly build uses the tip of `next` at that time. The C172P, which isn't part of `next`, is one shared clone in `shared/aircraft/c172p`, linked as the install's `aircraft/` folder and updated with each nightly installed.
+- **Nightly:** downloads the AppImage. FGData comes from one shared, shallow clone of FGData's `next` branch (`shared/fgdata.git`); each nightly gets a git worktree of it at the last commit before its build started, because the nightly build uses the tip of `next` at that time. The C172P, which isn't part of `next`, is one shared clone of the c172p project's `2024.2.0` branch (the one FlightGear's release packaging uses for `next`; `master` is the 2024.1 aircraft and doesn't render under `next`) in `shared/aircraft/c172p`, linked as the install's `aircraft/` folder and updated with each nightly installed. A new nightly also gets an `args` file with options that work around the current state of `next` (see below).
 - **Home folder:** launcher settings are copied from your most recent install of the same release series, without paths into that install, and saved aircraft state (`aircraft-data/`) from the install you flew last.
 
 Results are cached in `~/.cache/fglaunch/updates.json` and refreshed when they are more than 6 hours old, or when you press **r**. If the servers can't be reached, the last results stay listed.
 
 Only one FlightGear can run at a time, because they would share the HTTP port and the scenery folder; `fglaunch` refuses to start a second one.
+
+### Nightly Builds: What To Expect
+
+Nightlies are builds of FlightGear's development branch, and FlightGear's own download page warns that they "are unstable and may not work at all". As of October 2026, `next` is in the middle of three large changes: the HDR renderer is the only rendering pipeline (the older one was removed), the in-sim menus and dialogs are being replaced, and aircraft need physically based (PBR) materials to render correctly. In practice:
+
+- **The launcher's Browse tab is empty** unless you turn off *Only display compatible aircraft* in its filter panel. No aircraft in the catalog declares the new compatibility flag yet, including the C172P; the "not declared as compatible" warning is advisory. Use the list view; the grid view has a crash bug.
+- **Night is nearly black** under HDR, and the launcher's time-of-day setting is ignored on current nightlies. The default `args` file starts flights at midday.
+- **The C172P's cockpit lighting is unfinished** on `next`, so the panel is dim even in daylight. The default `args` file raises exposure a little.
+- **The C172P's `2024.2.0` branch doesn't load as shipped**: its tutorial list names a file that isn't in the repository. `fglaunch` adds an empty placeholder for it (and removes it again before updating the clone).
+- Many dialogs are empty or broken, and particle effects are disabled.
+
+Tested on 2026-10-03 with the `next-20261003` nightly: the UFO and the C172P both load and render in daylight at 40-60 fps on an NVIDIA RTX 5080.
 
 ### Install Layout
 
@@ -198,7 +211,9 @@ installs/<version>/
   fgdata/    the FGData release matching that AppImage
   home/      FG_HOME for this install (created on first launch)
   aircraft/  optional extra aircraft not in that version's catalog
-shared/TerraSync/   scenery, shared by every install
+  args       optional extra fgfs options for this install, one per line
+shared/TerraSync/      World Scenery 2, shared by stable installs
+shared/TerraSync_WS3/  World Scenery 3, shared by nightlies
 shared/fgdata.git/  FGData repository for nightlies (one worktree per nightly)
 shared/aircraft/    aircraft shared by nightlies (the C172P)
 ```
