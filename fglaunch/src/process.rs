@@ -27,19 +27,39 @@ pub struct Flight {
 
 pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Child, String> {
     let home = install.home();
+    let console_log = home.join("launch.log");
+    let mut cmd = flightgear_command(cfg, install, vr, true)?;
+    let out =
+        File::create(&console_log).map_err(|err| format!("{}: {err}", console_log.display()))?;
+    let err_out = out.try_clone().map_err(|err| err.to_string())?;
+    cmd.stdin(Stdio::null())
+        .stdout(out)
+        .stderr(err_out)
+        // Own process group, so stopping it also stops the AppImage's child processes.
+        .process_group(0);
+    cmd.spawn()
+        .map_err(|err| format!("could not start {}: {err}", install.fgfs().display()))
+}
+
+/// The fgfs command for one install, with its folders prepared. With `launcher`, FlightGear
+/// opens its own launcher window; without it, it starts straight into the sim.
+pub fn flightgear_command(
+    cfg: &Config,
+    install: &Install,
+    vr: bool,
+    launcher: bool,
+) -> Result<Command, String> {
+    let home = install.home();
     fs::create_dir_all(home.join("Input")).map_err(|err| format!("{}: {err}", home.display()))?;
     link_joysticks(cfg, &home)?;
     let terrasync = cfg.terrasync_dir(install.kind);
     fs::create_dir_all(&terrasync).map_err(|err| format!("{}: {err}", terrasync.display()))?;
 
-    let console_log = home.join("launch.log");
-    let out =
-        File::create(&console_log).map_err(|err| format!("{}: {err}", console_log.display()))?;
-    let err_out = out.try_clone().map_err(|err| err.to_string())?;
-
     let mut cmd = Command::new(install.fgfs());
-    cmd.arg("--launcher")
-        .arg(format!("--fg-root={}", install.fgdata().display()))
+    if launcher {
+        cmd.arg("--launcher");
+    }
+    cmd.arg(format!("--fg-root={}", install.fgdata().display()))
         .arg(format!("--terrasync-dir={}", terrasync.display()))
         .arg(format!("--httpd={}", cfg.httpd_port))
         .arg(format!("--addon={}", cfg.addon_dir().display()));
@@ -55,15 +75,8 @@ pub fn start_flightgear(cfg: &Config, install: &Install, vr: bool) -> Result<Chi
         cmd.args(["--disable-vr", "--prop:/sim/current-view/y-offset-m=0.0"]);
     }
     cmd.args(extra_args(install));
-    cmd.env("FG_HOME", &home)
-        .current_dir(&install.dir)
-        .stdin(Stdio::null())
-        .stdout(out)
-        .stderr(err_out)
-        // Own process group, so stopping it also stops the AppImage's child processes.
-        .process_group(0);
-    cmd.spawn()
-        .map_err(|err| format!("could not start {}: {err}", install.fgfs().display()))
+    cmd.env("FG_HOME", &home).current_dir(&install.dir);
+    Ok(cmd)
 }
 
 /// Extra fgfs options for one install, from an optional `args` file in its folder:

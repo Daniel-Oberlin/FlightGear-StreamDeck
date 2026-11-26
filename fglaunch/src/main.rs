@@ -1,3 +1,4 @@
+mod cli;
 mod config;
 mod install;
 mod installs;
@@ -771,6 +772,14 @@ fn main() {
             std::process::exit(2);
         }
     };
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(result) = cli::dispatch(&cfg, &args) {
+        if let Err(err) = result {
+            eprintln!("fglaunch: {err}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let mut app = App::new(cfg);
     let mut terminal = ratatui::init();
     let result = run(&mut terminal, &mut app);

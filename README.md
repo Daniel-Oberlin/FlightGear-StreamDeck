@@ -172,6 +172,19 @@ For each launch, `fglaunch`:
 - in VR mode, adds `--enable-vr` and sets `XR_RUNTIME_JSON`;
 - sends FlightGear's console output to `home/launch.log` so it can't draw over the menu, and warns if `home/fgfs.log` grows past 1 GB, which usually means FlightGear is stuck in a crash loop.
 
+### Launching from Other Programs
+
+Two commands let another program, such as a flight instructor, start FlightGear without the menu or FlightGear's launcher window:
+
+```sh
+fglaunch run --airport=KASE --runway=33 --aircraft=c172p
+fglaunch info
+```
+
+- `run` sets up the install exactly as the menu does, minus `--launcher`, so FlightGear starts straight into the sim. Any other `--option` is passed on to fgfs. fglaunch then replaces itself with fgfs, so the calling program's child process is FlightGear and its console output goes to the caller. It doesn't start Open Deck or change the remembered last-flown install, and it refuses to start if FlightGear is already running.
+- `info` prints the chosen install as JSON: its name, version, `fgfs`, `fgdata` and `home` paths, the HTTP port, and whether FlightGear is running.
+- Both take `--install NAME`; without it they use the install flown last. `run` also takes `--vr`.
+
 ### New Versions
 
 While the menu is open, `fglaunch` checks in the background for versions you don't have, and lists them under *available*:
