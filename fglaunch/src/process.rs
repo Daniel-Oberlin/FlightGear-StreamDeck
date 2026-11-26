@@ -164,21 +164,23 @@ pub fn start_opendeck(appimage: &Path) -> Result<Child, String> {
 }
 
 /// Ask a process group to exit, escalating to SIGKILL if it hasn't after a few seconds.
-/// Runs in the background so the menu stays responsive.
-pub fn stop_group_in_background(mut child: Child) {
-    thread::spawn(move || {
-        let pgid = child.id() as libc::pid_t;
-        unsafe { libc::kill(-pgid, libc::SIGTERM) };
-        let deadline = Instant::now() + Duration::from_secs(5);
-        while Instant::now() < deadline {
-            if let Ok(Some(_)) = child.try_wait() {
-                return;
-            }
-            thread::sleep(Duration::from_millis(100));
+pub fn stop_group(mut child: Child) {
+    let pgid = child.id() as libc::pid_t;
+    unsafe { libc::kill(-pgid, libc::SIGTERM) };
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if let Ok(Some(_)) = child.try_wait() {
+            return;
         }
-        unsafe { libc::kill(-pgid, libc::SIGKILL) };
-        let _ = child.wait();
-    });
+        thread::sleep(Duration::from_millis(100));
+    }
+    unsafe { libc::kill(-pgid, libc::SIGKILL) };
+    let _ = child.wait();
+}
+
+/// stop_group, in the background so the menu stays responsive.
+pub fn stop_group_in_background(child: Child) {
+    thread::spawn(move || stop_group(child));
 }
 
 pub fn signal_group(child: &Child, signal: libc::c_int) {

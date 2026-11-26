@@ -181,7 +181,7 @@ fglaunch run --airport=KASE --runway=33 --aircraft=c172p
 fglaunch info
 ```
 
-- `run` sets up the install exactly as the menu does, minus `--launcher`, so FlightGear starts straight into the sim. Any other `--option` is passed on to fgfs. fglaunch then replaces itself with fgfs, so the calling program's child process is FlightGear and its console output goes to the caller. It doesn't start Open Deck or change the remembered last-flown install, and it refuses to start if FlightGear is already running.
+- `run` sets up the install exactly as the menu does, minus `--launcher`, so FlightGear starts straight into the sim. Any other `--option` is passed on to fgfs. Like the menu, it starts Open Deck on the FlightGear page if it isn't already running, stops it again when FlightGear exits, and remembers the install as last flown. It waits for FlightGear and exits with its status; FlightGear's console output goes to the caller. To stop it, signal its process group (or press Ctrl-C). It refuses to start if FlightGear is already running.
 - `info` prints the chosen install as JSON: its name, version, `fgfs`, `fgdata` and `home` paths, the HTTP port, and whether FlightGear is running.
 - Both take `--install NAME`; without it they use the install flown last. `run` also takes `--vr`.
 

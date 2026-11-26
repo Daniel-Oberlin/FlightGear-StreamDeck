@@ -2,13 +2,14 @@
 //!
 //! - `fglaunch run [--install NAME] [--vr] [FGFS_OPTION...]` starts FlightGear straight into
 //!   the sim, without the launcher window. Unrecognised options go to fgfs, so a caller can
-//!   pass `--airport=KASE --runway=33 --aircraft=c172p`. fglaunch replaces itself with fgfs,
-//!   so the caller's child process is FlightGear and its output goes to the caller.
+//!   pass `--airport=KASE --runway=33 --aircraft=c172p`. Like the menu, it starts OpenDeck
+//!   on the FlightGear page if it isn't running, and stops it again when FlightGear exits.
+//!   fglaunch waits for FlightGear and exits with its status; FlightGear's output goes to
+//!   the caller. FlightGear shares fglaunch's process group, so the caller stops both by
+//!   signalling the group (or Ctrl-C).
 //! - `fglaunch info [--install NAME]` prints the chosen install as JSON.
 //!
 //! Without `--install`, both use the install flown last, or else the first one listed.
-
-use std::os::unix::process::CommandExt;
 
 use crate::config::{Config, State};
 use crate::installs::{self, Install};
@@ -94,12 +95,58 @@ fn run(cfg: &Config, args: &[String]) -> Result<(), String> {
     let install = choose(cfg, opts.install.as_deref())?;
     let mut cmd = process::flightgear_command(cfg, &install, opts.vr, false)?;
     cmd.args(&opts.fgfs);
-    // Only returns if fgfs could not be started.
-    let err = cmd.exec();
-    Err(format!(
-        "could not start {}: {err}",
-        install.fgfs().display()
-    ))
+    let opendeck = start_deck(cfg);
+    let mut fgfs = match cmd.spawn() {
+        Ok(child) => child,
+        Err(err) => {
+            if let Some(deck) = opendeck {
+                process::stop_group(deck);
+            }
+            return Err(format!(
+                "could not start {}: {err}",
+                install.fgfs().display()
+            ));
+        }
+    };
+    let mut state = State::load();
+    state.last_flown = Some(install.name.clone());
+    state.save();
+    // A signal to the group (Ctrl-C, or the caller stopping us) reaches FlightGear, which
+    // shuts down; fglaunch stays to stop OpenDeck afterwards.
+    unsafe {
+        libc::signal(libc::SIGINT, libc::SIG_IGN);
+        libc::signal(libc::SIGTERM, libc::SIG_IGN);
+        libc::signal(libc::SIGHUP, libc::SIG_IGN);
+    }
+    let status = fgfs.wait();
+    if let Some(deck) = opendeck {
+        process::stop_group(deck);
+    }
+    let code = status
+        .map_err(|err| format!("lost track of FlightGear: {err}"))?
+        .code();
+    std::process::exit(code.unwrap_or(1));
+}
+
+/// Start OpenDeck on the configured page, as the menu does. Problems are reported but
+/// don't stop the flight. Returns OpenDeck only if this call started it.
+fn start_deck(cfg: &Config) -> Option<std::process::Child> {
+    let path = cfg.opendeck.as_ref()?;
+    if process::opendeck_running() {
+        return None;
+    }
+    if let Some(profile) = &cfg.opendeck_profile
+        && let Err(err) = process::select_opendeck_profile(&cfg.opendeck_config, profile)
+    {
+        eprintln!("fglaunch: Stream Deck page: {err}");
+    }
+    match process::start_opendeck(path) {
+        Ok(child) => Some(child),
+        Err(err) => {
+            eprintln!("fglaunch: {err}");
+            None
+        }
+    }
 }
 
 fn info(cfg: &Config, args: &[String]) -> Result<(), String> {
