@@ -175,22 +175,16 @@ var main = func(addon) {
         var value = n.getValue();
         if (value != nil and value != "") {
             var val = num(value);
+            # By default
+            setprop("/controls/switches/starter", 0);
+            setprop("/engines/active-engine/auto-start", 0);
             if (val >= 0 and val < 4) {
-                setprop("/controls/switches/starter", 0);
-                setprop("/engines/active-engine/auto-start", 0);
                 setprop("/controls/switches/magnetos", val);
                 gui.popupTip("magnetos: " ~ sprintf("%d", val))
             } else if (val == 4) {
-                # Like the real key, START has both magnetos on. Holding the Stream Deck
-                # button repeats this command, so leave an engaged starter alone rather
-                # than switching it off and on again; auto-start releases it once the
-                # engine runs (see the C172P's c172p.nas).
-                setprop("/controls/switches/magnetos", 3);
-                if (!getprop("/controls/switches/starter")) {
-                    setprop("/controls/switches/starter", 1);
-                    setprop("/engines/active-engine/auto-start", 1);
-                    gui.popupTip("starter engaged");
-                }
+                setprop("/controls/switches/starter", 1);
+                setprop("/engines/active-engine/auto-start", 1);
+                gui.popupTip("starter engaged");
             }
         }
         setprop(set_mag_starter_trigger, "");
