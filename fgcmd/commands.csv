@@ -126,3 +126,5 @@ VIEW_MENU,http://localhost:8080/json/sim/remote/c172/toggle-boolean-property,"{"
 VIEW_CTRLS,http://localhost:8080/json/sim/remote/c172/toggle-boolean-property,"{""value"": ""/sim/panel-hotspots;Show Controls""}",VIEW
 VIEW_GLIDE,http://localhost:8080/json/sim/remote/c172/glide-slope-tunnel,"{""value"": 1}",VIEW
 VIEW_FULL,http://localhost:8080/run.cgi?value=toggle-fullscreen,,VIEW
+VIEW_HUD,http://localhost:8080/json/sim/remote/c172/hud,"{""value"": 1}",VIEW
+VIEW_AIRSPACE,http://localhost:8080/json/sim/remote/c172/airspace,"{""value"": 1}",VIEW

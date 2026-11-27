@@ -21,6 +21,49 @@ var main = func(addon) {
         }
     }, 1);
 
+    # A key held down repeats its command (fgcmd's hold-to-repeat): for these
+    # on/off keys, only the first press in a second counts.
+    var last_press = {};
+    var fresh_press = func(name) {
+        var now = systime();
+        var fresh = !contains(last_press, name) or now - last_press[name] > 1.0;
+        last_press[name] = now;
+        return fresh;
+    };
+
+    # The heads-up display, on or off (as the instructor's heads_up_display does).
+    var hud_trigger = "/sim/remote/c172/hud";
+    setlistener(hud_trigger, func(n) {
+        if (n.getValue() == 1) {
+            setprop(hud_trigger, 0);
+            if (!fresh_press("hud")) return;
+            var p = "/sim/hud/visibility[1]";
+            setprop(p, var on = !getprop(p));
+            gui.popupTip("HUD " ~ (on ? "on" : "off"));
+        }
+    }, 1);
+
+    # The airspace around the aircraft, shown or cleared. The shapes come from the
+    # FlightGear-Instructor program (FAA data), which watches /instructor/airspace/key,
+    # draws or clears them, and answers in /instructor/airspace/answered.
+    var airspace_trigger = "/sim/remote/c172/airspace";
+    setlistener(airspace_trigger, func(n) {
+        if (n.getValue() == 1) {
+            setprop(airspace_trigger, 0);
+            if (!fresh_press("airspace")) return;
+            var drawn = getprop("/instructor/airspace/drawn") or 0;
+            var count = (getprop("/instructor/airspace/presses") or 0) + 1;
+            setprop("/instructor/airspace/presses", count);
+            var asked = (drawn ? "clear " : "show ") ~ count;
+            setprop("/instructor/airspace/key", asked);
+            gui.popupTip(drawn ? "Clearing the airspace..." : "Finding the airspace...");
+            settimer(func {
+                if (getprop("/instructor/airspace/answered") != asked)
+                    gui.popupTip("Airspace needs the instructor program running", 5);
+            }, 4);
+        }
+    }, 1);
+
     var set_property_delta_trigger = "/sim/remote/c172/set-property-delta";
     setlistener(set_property_delta_trigger, func(n) {
         var value = n.getValue();
