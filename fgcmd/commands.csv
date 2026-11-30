@@ -128,3 +128,4 @@ VIEW_GLIDE,http://localhost:8080/json/sim/remote/c172/glide-slope-tunnel,"{""val
 VIEW_FULL,http://localhost:8080/run.cgi?value=toggle-fullscreen,,VIEW
 VIEW_HUD,http://localhost:8080/json/sim/remote/c172/hud,"{""value"": 1}",VIEW
 VIEW_AIRSPACE,http://localhost:8080/json/sim/remote/c172/airspace,"{""value"": 1}",VIEW
+MAIN_CARB_HEAT,http://localhost:8080/json/sim/remote/c172/carb-heat,"{""value"": 1}",MAIN

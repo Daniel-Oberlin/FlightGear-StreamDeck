@@ -43,6 +43,18 @@ var main = func(addon) {
         }
     }, 1);
 
+    # Carburetor heat, on or off (the C172's carb heat knob).
+    var carb_heat_trigger = "/sim/remote/c172/carb-heat";
+    setlistener(carb_heat_trigger, func(n) {
+        if (n.getValue() == 1) {
+            setprop(carb_heat_trigger, 0);
+            if (!fresh_press("carb-heat")) return;
+            var p = "/controls/anti-ice/engine[0]/carb-heat";
+            setprop(p, var on = !getprop(p));
+            gui.popupTip("Carb heat " ~ (on ? "ON" : "OFF"));
+        }
+    }, 1);
+
     # The airspace around the aircraft, shown or cleared. The shapes come from the
     # FlightGear-Instructor program (FAA data), which watches /instructor/airspace/key,
     # draws or clears them, and answers in /instructor/airspace/answered.
