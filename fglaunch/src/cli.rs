@@ -160,6 +160,7 @@ fn info(cfg: &Config, args: &[String]) -> Result<(), String> {
         "fgdata": install.fgdata(),
         "home": install.home(),
         "httpd_port": cfg.httpd_port,
+        "terrasync": cfg.terrasync_dir(install.kind),
         "running": process::flightgear_running(),
     });
     println!(
