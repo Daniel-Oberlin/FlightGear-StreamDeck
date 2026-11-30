@@ -49,7 +49,8 @@ var main = func(addon) {
         if (n.getValue() == 1) {
             setprop(carb_heat_trigger, 0);
             if (!fresh_press("carb-heat")) return;
-            var p = "/controls/anti-ice/engine[0]/carb-heat";
+            # The cockpit knob; the model copies it to /controls/anti-ice/engine[0].
+            var p = "/controls/engines/current-engine/carb-heat";
             setprop(p, var on = !getprop(p));
             gui.popupTip("Carb heat " ~ (on ? "ON" : "OFF"));
         }
