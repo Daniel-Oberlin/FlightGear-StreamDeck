@@ -435,323 +435,74 @@
         }
       ]
     },
+    {
+      "action": {
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "disable_automatic_states": false,
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/switchProfile.png",
+        "name": "Switch Profile",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/switchProfile.html",
+        "states": [
+          {
+            "alignment": "middle",
+            "background_colour": "#000000",
+            "colour": "#FFFFFF",
+            "family": "Liberation Sans",
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/switchProfile.png",
+            "image_scale": 100,
+            "name": "",
+            "show": true,
+            "size": 16,
+            "stroke_colour": "#000000",
+            "stroke_size": 3,
+            "style": "Regular",
+            "text": "",
+            "underline": false
+          }
+        ],
+        "supported_in_multi_actions": true,
+        "tooltip": "Switch the selected profile",
+        "uuid": "com.amansprojects.starterpack.switchprofile",
+        "visible_in_action_list": true
+      },
+      "children": null,
+      "context": "Keypad.8.0",
+      "current_state": 0,
+      "settings": {
+        "anticlockwise": "Default",
+        "clockwise": "Default",
+        "device": "sd-A00SA5382PF22A",
+        "profile": "FlightGear/Hdg"
+      },
+      "states": [
+        {
+          "alignment": "middle",
+          "background_colour": "#000000",
+          "colour": "#ffaa00",
+          "family": "Liberation Sans",
+          "image": "0.png",
+          "image_scale": 100,
+          "name": "",
+          "show": true,
+          "size": 18,
+          "stroke_colour": "#000000",
+          "stroke_size": 3,
+          "style": "Bold",
+          "text": "HDG",
+          "underline": false
+        }
+      ]
+    },
     null,
     null,
-    {
-      "action": {
-        "controllers": [
-          "Keypad",
-          "Encoder"
-        ],
-        "disable_automatic_states": false,
-        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-        "name": "Run Command",
-        "plugin": "com.amansprojects.starterpack.sdPlugin",
-        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
-        "states": [
-          {
-            "alignment": "middle",
-            "background_colour": "#000000",
-            "colour": "#FFFFFF",
-            "family": "Liberation Sans",
-            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-            "image_scale": 100,
-            "name": "",
-            "show": true,
-            "size": 16,
-            "stroke_colour": "#000000",
-            "stroke_size": 3,
-            "style": "Regular",
-            "text": "",
-            "underline": false
-          }
-        ],
-        "supported_in_multi_actions": true,
-        "tooltip": "Run a command",
-        "uuid": "com.amansprojects.starterpack.runcommand",
-        "visible_in_action_list": true
-      },
-      "children": null,
-      "context": "Keypad.10.0",
-      "current_state": 0,
-      "settings": {
-        "down": "fgcmd down NAV_HDG_SYNC",
-        "file": "",
-        "rotate": "",
-        "show": false,
-        "up": "fgcmd up NAV_HDG_SYNC"
-      },
-      "states": [
-        {
-          "alignment": "middle",
-          "background_colour": "#000000",
-          "colour": "#00d0ff",
-          "family": "Liberation Sans",
-          "image": "0.png",
-          "image_scale": 100,
-          "name": "",
-          "show": true,
-          "size": 14,
-          "stroke_colour": "#000000",
-          "stroke_size": 3,
-          "style": "Bold",
-          "text": "HDG\nSYNC",
-          "underline": false
-        }
-      ]
-    },
-    {
-      "action": {
-        "controllers": [
-          "Keypad",
-          "Encoder"
-        ],
-        "disable_automatic_states": false,
-        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-        "name": "Run Command",
-        "plugin": "com.amansprojects.starterpack.sdPlugin",
-        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
-        "states": [
-          {
-            "alignment": "middle",
-            "background_colour": "#000000",
-            "colour": "#FFFFFF",
-            "family": "Liberation Sans",
-            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-            "image_scale": 100,
-            "name": "",
-            "show": true,
-            "size": 16,
-            "stroke_colour": "#000000",
-            "stroke_size": 3,
-            "style": "Regular",
-            "text": "",
-            "underline": false
-          }
-        ],
-        "supported_in_multi_actions": true,
-        "tooltip": "Run a command",
-        "uuid": "com.amansprojects.starterpack.runcommand",
-        "visible_in_action_list": true
-      },
-      "children": null,
-      "context": "Keypad.11.0",
-      "current_state": 0,
-      "settings": {
-        "down": "fgcmd down NAV_HDG_10",
-        "file": "",
-        "rotate": "",
-        "show": false,
-        "up": "fgcmd up NAV_HDG_10"
-      },
-      "states": [
-        {
-          "alignment": "middle",
-          "background_colour": "#000000",
-          "colour": "#00d0ff",
-          "family": "Liberation Sans",
-          "image": "0.png",
-          "image_scale": 100,
-          "name": "",
-          "show": true,
-          "size": 14,
-          "stroke_colour": "#000000",
-          "stroke_size": 3,
-          "style": "Bold",
-          "text": "HDG\n+10",
-          "underline": false
-        }
-      ]
-    },
-    {
-      "action": {
-        "controllers": [
-          "Keypad",
-          "Encoder"
-        ],
-        "disable_automatic_states": false,
-        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-        "name": "Run Command",
-        "plugin": "com.amansprojects.starterpack.sdPlugin",
-        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
-        "states": [
-          {
-            "alignment": "middle",
-            "background_colour": "#000000",
-            "colour": "#FFFFFF",
-            "family": "Liberation Sans",
-            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-            "image_scale": 100,
-            "name": "",
-            "show": true,
-            "size": 16,
-            "stroke_colour": "#000000",
-            "stroke_size": 3,
-            "style": "Regular",
-            "text": "",
-            "underline": false
-          }
-        ],
-        "supported_in_multi_actions": true,
-        "tooltip": "Run a command",
-        "uuid": "com.amansprojects.starterpack.runcommand",
-        "visible_in_action_list": true
-      },
-      "children": null,
-      "context": "Keypad.12.0",
-      "current_state": 0,
-      "settings": {
-        "down": "fgcmd down NAV_HDG_1",
-        "file": "",
-        "rotate": "",
-        "show": false,
-        "up": "fgcmd up NAV_HDG_1"
-      },
-      "states": [
-        {
-          "alignment": "middle",
-          "background_colour": "#000000",
-          "colour": "#00d0ff",
-          "family": "Liberation Sans",
-          "image": "0.png",
-          "image_scale": 100,
-          "name": "",
-          "show": true,
-          "size": 14,
-          "stroke_colour": "#000000",
-          "stroke_size": 3,
-          "style": "Bold",
-          "text": "HDG\n+1",
-          "underline": false
-        }
-      ]
-    },
-    {
-      "action": {
-        "controllers": [
-          "Keypad",
-          "Encoder"
-        ],
-        "disable_automatic_states": false,
-        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-        "name": "Run Command",
-        "plugin": "com.amansprojects.starterpack.sdPlugin",
-        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
-        "states": [
-          {
-            "alignment": "middle",
-            "background_colour": "#000000",
-            "colour": "#FFFFFF",
-            "family": "Liberation Sans",
-            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-            "image_scale": 100,
-            "name": "",
-            "show": true,
-            "size": 16,
-            "stroke_colour": "#000000",
-            "stroke_size": 3,
-            "style": "Regular",
-            "text": "",
-            "underline": false
-          }
-        ],
-        "supported_in_multi_actions": true,
-        "tooltip": "Run a command",
-        "uuid": "com.amansprojects.starterpack.runcommand",
-        "visible_in_action_list": true
-      },
-      "children": null,
-      "context": "Keypad.13.0",
-      "current_state": 0,
-      "settings": {
-        "down": "fgcmd down NAV_HDG_-1",
-        "file": "",
-        "rotate": "",
-        "show": false,
-        "up": "fgcmd up NAV_HDG_-1"
-      },
-      "states": [
-        {
-          "alignment": "middle",
-          "background_colour": "#000000",
-          "colour": "#00d0ff",
-          "family": "Liberation Sans",
-          "image": "0.png",
-          "image_scale": 100,
-          "name": "",
-          "show": true,
-          "size": 14,
-          "stroke_colour": "#000000",
-          "stroke_size": 3,
-          "style": "Bold",
-          "text": "HDG\n-1",
-          "underline": false
-        }
-      ]
-    },
-    {
-      "action": {
-        "controllers": [
-          "Keypad",
-          "Encoder"
-        ],
-        "disable_automatic_states": false,
-        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-        "name": "Run Command",
-        "plugin": "com.amansprojects.starterpack.sdPlugin",
-        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
-        "states": [
-          {
-            "alignment": "middle",
-            "background_colour": "#000000",
-            "colour": "#FFFFFF",
-            "family": "Liberation Sans",
-            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
-            "image_scale": 100,
-            "name": "",
-            "show": true,
-            "size": 16,
-            "stroke_colour": "#000000",
-            "stroke_size": 3,
-            "style": "Regular",
-            "text": "",
-            "underline": false
-          }
-        ],
-        "supported_in_multi_actions": true,
-        "tooltip": "Run a command",
-        "uuid": "com.amansprojects.starterpack.runcommand",
-        "visible_in_action_list": true
-      },
-      "children": null,
-      "context": "Keypad.14.0",
-      "current_state": 0,
-      "settings": {
-        "down": "fgcmd down NAV_HDG_-10",
-        "file": "",
-        "rotate": "",
-        "show": false,
-        "up": "fgcmd up NAV_HDG_-10"
-      },
-      "states": [
-        {
-          "alignment": "middle",
-          "background_colour": "#000000",
-          "colour": "#00d0ff",
-          "family": "Liberation Sans",
-          "image": "0.png",
-          "image_scale": 100,
-          "name": "",
-          "show": true,
-          "size": 14,
-          "stroke_colour": "#000000",
-          "stroke_size": 3,
-          "style": "Bold",
-          "text": "HDG\n-10",
-          "underline": false
-        }
-      ]
-    }
+    null,
+    null,
+    null,
+    null
   ],
   "sliders": []
 }
