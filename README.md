@@ -250,6 +250,8 @@ log_limit_mb = 1024
 
 The last install flown and the VR setting are remembered in `~/.local/state/fglaunch/state.json`.
 
+When the NVIDIA driver is loaded, fglaunch starts FlightGear on the NVIDIA card (PRIME render offload), even when the desktop runs on an integrated GPU. `FGLAUNCH_GPU=default` leaves the choice to the system.
+
 ### Shared Joystick Configuration
 
 My yoke and pedal bindings are in [config/Input/Joysticks](config/Input/Joysticks). On first launch, `fglaunch` links each install's `home/Input/Joysticks` to that folder, so every version uses the same calibration. Saving from FlightGear's Joystick Configuration dialog writes through the link into the repository, where the change can be reviewed and committed.
