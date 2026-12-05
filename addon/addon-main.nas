@@ -264,4 +264,17 @@ var main = func(addon) {
         setprop(set_heading_indicator_delta_trigger, "");
     }, 1);
 
+    # The heading bug, set to the heading the heading indicator shows now.
+    var heading_bug_sync_trigger = "/sim/remote/c172/heading-bug-sync";
+    setlistener(heading_bug_sync_trigger, func(n) {
+        if (n.getValue() == 1) {
+            setprop(heading_bug_sync_trigger, 0);
+            if (!fresh_press("heading-bug-sync")) return;
+            var heading = num(getprop("/instrumentation/heading-indicator/indicated-heading-deg")) or 0;
+            var bug = math.mod(math.round(heading), 360);
+            setprop("/autopilot/settings/heading-bug-deg", bug);
+            gui.popupTip("Heading bug: " ~ sprintf("%d", bug) ~ " (synced to the heading)");
+        }
+    }, 1);
+
 }

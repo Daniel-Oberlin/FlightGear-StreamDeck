@@ -129,3 +129,8 @@ VIEW_FULL,http://localhost:8080/run.cgi?value=toggle-fullscreen,,VIEW
 VIEW_HUD,http://localhost:8080/json/sim/remote/c172/hud,"{""value"": 1}",VIEW
 VIEW_AIRSPACE,http://localhost:8080/json/sim/remote/c172/airspace,"{""value"": 1}",VIEW
 MAIN_CARB_HEAT,http://localhost:8080/json/sim/remote/c172/carb-heat,"{""value"": 1}",MAIN
+NAV_HDG_-10,http://localhost:8080/json/sim/remote/c172/set-property-delta-modulo,"{""value"": ""/autopilot/settings/heading-bug-deg;-10;360;Heading bug;%d;/instrumentation/heading-indicator/indicated-heading-deg;Heading""}",NAV
+NAV_HDG_-1,http://localhost:8080/json/sim/remote/c172/set-property-delta-modulo,"{""value"": ""/autopilot/settings/heading-bug-deg;-1;360;Heading bug;%d;/instrumentation/heading-indicator/indicated-heading-deg;Heading""}",NAV
+NAV_HDG_1,http://localhost:8080/json/sim/remote/c172/set-property-delta-modulo,"{""value"": ""/autopilot/settings/heading-bug-deg;1;360;Heading bug;%d;/instrumentation/heading-indicator/indicated-heading-deg;Heading""}",NAV
+NAV_HDG_10,http://localhost:8080/json/sim/remote/c172/set-property-delta-modulo,"{""value"": ""/autopilot/settings/heading-bug-deg;10;360;Heading bug;%d;/instrumentation/heading-indicator/indicated-heading-deg;Heading""}",NAV
+NAV_HDG_SYNC,http://localhost:8080/json/sim/remote/c172/heading-bug-sync,"{""value"": 1}",NAV
