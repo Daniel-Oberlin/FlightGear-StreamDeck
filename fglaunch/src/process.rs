@@ -75,8 +75,49 @@ pub fn flightgear_command(
         cmd.args(["--disable-vr", "--prop:/sim/current-view/y-offset-m=0.0"]);
     }
     cmd.args(extra_args(install));
+    prefer_nvidia(&mut cmd);
     cmd.env("FG_HOME", &home).current_dir(&install.dir);
     Ok(cmd)
+}
+
+/// PRIME render offload variables: render on the NVIDIA card even when the desktop
+/// renders on another GPU (an integrated one), the way "Launch using NVIDIA" does.
+const NVIDIA_OFFLOAD: [(&str, &str); 3] = [
+    ("__NV_PRIME_RENDER_OFFLOAD", "1"),
+    ("__GLX_VENDOR_LIBRARY_NAME", "nvidia"),
+    ("__VK_LAYER_NV_optimus", "NVIDIA_only"),
+];
+
+/// Render FlightGear on the NVIDIA card when its driver is loaded. Without this, a
+/// machine whose desktop runs on an integrated GPU starts FlightGear there too.
+/// `FGLAUNCH_GPU=default` leaves the choice to the system; variables already set win.
+fn prefer_nvidia(cmd: &mut Command) {
+    let choice = std::env::var("FGLAUNCH_GPU").unwrap_or_default();
+    if choice.eq_ignore_ascii_case("default") || !Path::new("/proc/driver/nvidia/version").exists()
+    {
+        return;
+    }
+    for (var, value) in offload_env(|var| std::env::var_os(var).is_some()) {
+        cmd.env(var, value);
+    }
+}
+
+fn offload_env(is_set: impl Fn(&str) -> bool) -> Vec<(&'static str, &'static str)> {
+    if is_set("__NV_PRIME_RENDER_OFFLOAD") || is_set("__GLX_VENDOR_LIBRARY_NAME") {
+        return Vec::new(); // someone chose already
+    }
+    NVIDIA_OFFLOAD.to_vec()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn offload_env_respects_an_earlier_choice() {
+        assert_eq!(offload_env(|_| false).len(), 3);
+        assert!(offload_env(|v| v == "__GLX_VENDOR_LIBRARY_NAME").is_empty());
+    }
 }
 
 /// Extra fgfs options for one install, from an optional `args` file in its folder:
